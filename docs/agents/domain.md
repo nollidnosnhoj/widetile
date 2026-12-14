@@ -1,6 +1,6 @@
 # Domain docs
 
-WinWideMan uses a single context. Before exploring the code, read the root
+WideTile uses a single context. Before exploring the code, read the root
 `GLOSSARY.md` and any relevant architecture decision records in `docs/adr/`.
 
 If either is missing, proceed silently. The `domain-modeling` skill creates

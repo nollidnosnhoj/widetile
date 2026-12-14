@@ -188,10 +188,13 @@ impl Rule {
     }
 }
 pub fn directory() -> Result<PathBuf> {
-    Ok(
-        PathBuf::from(std::env::var_os("APPDATA").ok_or("APPDATA is unavailable")?)
-            .join("WinWideMan"),
-    )
+    let appdata = PathBuf::from(std::env::var_os("APPDATA").ok_or("APPDATA is unavailable")?);
+    let current = appdata.join("WideTile");
+    let legacy = appdata.join("WinWideMan");
+    if !current.try_exists()? && legacy.is_dir() {
+        return Ok(legacy);
+    }
+    Ok(current)
 }
 pub fn load() -> Result<Config> {
     let path = directory()?.join("config.toml");

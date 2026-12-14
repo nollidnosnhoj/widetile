@@ -39,7 +39,7 @@ fn launch(desktop: &str, appdata: &str, args: &str) -> Child {
     let mut block: Vec<u16> = env.iter().flat_map(|s| wide(s)).collect();
     block.push(0);
     let mut name = wide(desktop);
-    let mut cmd = wide(&format!("\"{}\" {args}", env!("CARGO_BIN_EXE_winwideman")));
+    let mut cmd = wide(&format!("\"{}\" {args}", env!("CARGO_BIN_EXE_widetile")));
     let startup = STARTUPINFOW {
         cb: size_of::<STARTUPINFOW>() as u32,
         lpDesktop: name.as_mut_ptr(),
@@ -179,12 +179,12 @@ fn check_tray_menu(control: HWND) {
     }
 }
 #[test]
-#[ignore = "requires an interactive Windows session and no running WinWideMan"]
+#[ignore = "requires an interactive Windows session and no running WideTile or WinWideMan"]
 fn windows_on_private_desktop() {
-    let name = format!("WinWideManTest{}", std::process::id());
+    let name = format!("WideTileTest{}", std::process::id());
     let temp = env::temp_dir().join(&name);
     fs::create_dir(&temp).unwrap();
-    let dir = temp.join("WinWideMan");
+    let dir = temp.join("WideTile");
     fs::create_dir_all(&dir).unwrap();
     let file = dir.join("config.toml");
     let mut config: toml::Table = toml::from_str(include_str!("../config.toml")).unwrap();

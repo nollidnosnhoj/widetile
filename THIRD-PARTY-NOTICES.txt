@@ -1,4 +1,4 @@
-WinWideMan includes executable names adapted from Komorebi Application-Specific Configuration.
+WideTile includes executable names adapted from Komorebi Application-Specific Configuration.
 https://github.com/LGUG2Z/komorebi-application-specific-configuration/blob/eeade178136050c3c7b5447e3644995e00446867/applications.json
 
 MIT License

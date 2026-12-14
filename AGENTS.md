@@ -10,7 +10,7 @@ Use the five default triage labels in `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-WinWideMan uses a single-context layout with `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+WideTile uses a single-context layout with `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 
 ## Windows development
 

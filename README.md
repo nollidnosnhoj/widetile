@@ -1,8 +1,8 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# WinWideMan
+# WideTile
 
-WinWideMan is an automatic tiling window manager for Windows, written in Rust for 32∶9 monitors. The default layout keeps your main window centered at half width, even when it’s the only window. New windows alternate between the left and right stacks. The taskbar stays accessible.
+WideTile is an automatic tiling window manager for Windows, tuned for ultrawide displays. It tiles windows within each monitor’s available work area and works on standard 16∶9 displays too. The default layout keeps your main window centered at half width, even when it’s the only window. New windows alternate between the left and right stacks. The taskbar stays accessible.
 
 ```text
 ┌────────────┬────────────────────────┬────────────┐
@@ -23,31 +23,32 @@ cargo build --release --locked
 Set-Location .\target\release
 ```
 
-From the directory containing `winwideman.exe`, create the configuration, inspect your desktop and start the tray application paused.
+From the directory containing `widetile.exe`, create the configuration, inspect your desktop and start the tray application paused.
 
 ```powershell
-.\winwideman.exe init
-.\winwideman.exe windows
-.\winwideman.exe processes
-.\winwideman.exe start --paused
-.\winwideman.exe status
+.\widetile.exe init
+.\widetile.exe windows
+.\widetile.exe processes
+.\widetile.exe start --paused
+.\widetile.exe status
 ```
 
 When you’re ready to tile existing windows, right-click the tray icon and choose **Resume**, or run
 
 ```powershell
-.\winwideman.exe resume
+.\widetile.exe resume
 ```
 
-Use `start` for automatic tiling on launch. The tray menu also lets you pause, reload the configuration or exit. **Ctrl+Alt+Shift+Escape** exits by default. You can also run `.\winwideman.exe stop`.
+Use `start` for automatic tiling on launch. The tray menu also lets you pause, reload the configuration or exit. **Ctrl+Alt+Shift+Escape** exits by default. You can also run `.\widetile.exe stop`.
 
 ## Configuration
 
-The active config is `%APPDATA%\WinWideMan\config.toml`. The [bundled example](config.toml) lists defaults and can be used as a template. `init` preserves existing settings. To edit and validate your active configuration in PowerShell, run
+New installs use `%APPDATA%\WideTile\config.toml`. If you’re upgrading from WinWideMan and the WideTile folder does not exist yet, WideTile uses your existing `%APPDATA%\WinWideMan` folder for configuration, session state and logs. The [bundled example](config.toml) lists defaults and can be used as a template. `init` prints the active configuration path and preserves existing settings. To edit and validate your configuration in PowerShell, run
 
 ```powershell
-notepad "$env:APPDATA\WinWideMan\config.toml"
-.\winwideman.exe check
+$configPath = .\widetile.exe init
+notepad $configPath
+.\widetile.exe check
 ```
 
 Saving the file triggers a reload. Invalid edits leave the last working configuration active. Set `start_with_windows = true` in the general section to register the current executable under the current user's Run key. Keep the executable in a stable location. Set this option back to false before removing it.
@@ -98,6 +99,8 @@ Drag a title bar over another tile to swap. Hold Shift when starting or finishin
 - **Columns** distributes windows from left to right, then starts the next row. Each column uses its available height. The default limit is three columns.
 - **Monocle** temporarily hides the other tiles in a workspace. Toggle the same shortcut to bring them back. Floating windows stay accessible.
 
+If the centered master leaves the side stacks too narrow on your monitor, use **Alt + M** to move the master to one side or **Alt + /** to try Dwindle.
+
 Example overrides for a 32∶9 display follow. Edit existing sections in the generated file to avoid duplicate TOML tables.
 
 ```toml
@@ -122,20 +125,20 @@ width = "2560px"
 master_count = 2
 ```
 
-Widths accept a percentage of the work area after outer gaps, physical pixels, or an aspect ratio like `"16:9"` computed from the usable height. Windows may enforce their own minimum sizes. WinWideMan avoids repeated resize attempts for a rejected target.
+Widths accept a percentage of the work area after outer gaps, physical pixels, or an aspect ratio like `"16:9"` computed from the usable height. Windows may enforce their own minimum sizes. WideTile avoids repeated resize attempts for a rejected target.
 
-Each monitor has its own set of one to nine workspaces, configured with `general.workspaces`. They are independent of Windows Virtual Desktops. WinWideMan hides inactive workspaces. Minimized windows keep a place in the order and reclaim it when restored. If a master closes, the next eligible tile moves up.
+Each monitor has its own set of one to nine workspaces, configured with `general.workspaces`. They are independent of Windows Virtual Desktops. WideTile hides inactive workspaces. Minimized windows keep a place in the order and reclaim it when restored. If a master closes, the next eligible tile moves up.
 
 ## Ignore entire applications
 
-Edit `ignore_apps` in the existing `[general]` section. Use the executable names shown by `winwideman processes`. For example, this configuration leaves two applications unmanaged.
+Edit `ignore_apps` in the existing `[general]` section. Use the executable names shown by `widetile processes`. For example, this configuration leaves two applications unmanaged.
 
 ```toml
 [general]
 ignore_apps = ["1Password.exe", "Zoom.exe"]
 ```
 
-Matching uses the complete executable name and ignores capitalization. The list takes priority over all `[[rules]]`. Ignored windows keep their size and position, stay visible across WinWideMan workspaces, and are excluded from window actions. Adding an app while WinWideMan is running also reveals any of its windows hidden by WinWideMan. Both `windows` and `inspect` report `ignored by app list`.
+Matching uses the complete executable name and ignores capitalization. The list takes priority over all `[[rules]]`. Ignored windows keep their size and position, stay visible across WideTile workspaces, and are excluded from window actions. Adding an app while WideTile is running also reveals any of its windows hidden by WideTile. Both `windows` and `inspect` report `ignored by app list`.
 
 Your array replaces the defaults. Add entries to the existing array to keep them, or set `ignore_apps = []` to clear the list. For a single popup, use a window rule with `action = "ignore"` and a title or class match.
 
@@ -150,10 +153,10 @@ Edit the corresponding `[[rules]]` entry to change a default. The first match wi
 Use the CLI to find the executable, title, class, window handle (HWND) and reason a window is managed or excluded. Listing commands work while the manager is stopped. A process may own many windows or none.
 
 ```powershell
-.\winwideman.exe processes firefox
-.\winwideman.exe windows bitwarden
-.\winwideman.exe windows --json | ConvertFrom-Json | Select-Object hwnd, process, title, class, reason
-.\winwideman.exe inspect 123456
+.\widetile.exe processes firefox
+.\widetile.exe windows bitwarden
+.\widetile.exe windows --json | ConvertFrom-Json | Select-Object hwnd, process, title, class, reason
+.\widetile.exe inspect 123456
 ```
 
 Replace the example handle with one from `windows`. To capture a transient title, run the filtered list while the prompt is open. Use the following examples to add or edit rules in the active configuration. Adapt the first pattern to your browser and the exact prompt title.
@@ -192,39 +195,39 @@ The first matching rule wins. All supplied match fields must agree. Process name
 
 A title-change event can float a previously tiled window. Floating rules default to sticky, so a subsequent title change leaves the popup floating. Use `sticky = false` to reevaluate and retile when the match ends. A manual toggle overrides the automatic float decision for that window. Rules are reevaluated on configuration reload. Use `x` and `y` for pixel offsets from the work area's top-left corner, or `position` for a named anchor such as `bottom-left`.
 
-Fullscreen, maximized, minimized, cloaked and system windows are excluded from automatic positioning. Borderless windows, dialogs, owned windows and fixed-size windows stay out of tiling. A borderless window can be positioned explicitly while retaining its size. Use `ignore` to exclude an application from all WinWideMan controls.
+Fullscreen, maximized, minimized, cloaked and system windows are excluded from automatic positioning. Borderless windows, dialogs, owned windows and fixed-size windows stay out of tiling. A borderless window can be positioned explicitly while retaining its size. Use `ignore` to exclude an application from all WideTile controls.
 
 ## CLI and recovery
 
 ```powershell
-.\winwideman.exe status --json
-.\winwideman.exe bindings
-.\winwideman.exe action layout dwindle
-.\winwideman.exe action master-position center
-.\winwideman.exe action workspace-switch 3
-.\winwideman.exe action workspace-send 2
-.\winwideman.exe action toggle-float
-.\winwideman.exe action move center
-.\winwideman.exe action --help
-.\winwideman.exe help
+.\widetile.exe status --json
+.\widetile.exe bindings
+.\widetile.exe action layout dwindle
+.\widetile.exe action master-position center
+.\widetile.exe action workspace-switch 3
+.\widetile.exe action workspace-send 2
+.\widetile.exe action toggle-float
+.\widetile.exe action move center
+.\widetile.exe action --help
+.\widetile.exe help
 ```
 
 Use `action workspace-switch 3` to switch to workspace 3 and `action workspace-send 3` to send the focused window there without switching. The matching TOML actions are `workspace_switch_3` and `workspace_send_3`. You can also write `"workspace-switch 3"` and `"workspace-send 3"` in TOML. The CLI accepts `action toggle-float` for `toggle_float`. Manager controls such as `pause`, `resume`, `reload` and `stop` remain available at the top level.
 
 Actions target the current foreground window or monitor. When run from a terminal that window may be the terminal itself. Use global shortcuts for direct control. Windows can restrict focus changes and management of elevated applications.
 
-A separate recovery process waits for the manager to exit and reveals windows it marked as hidden. If both processes are terminated, run `winwideman recover` while the manager is stopped. A normal exit also attempts to restore original window rectangles. The session file `%APPDATA%\WinWideMan\state.json` stores workspace assignments and layout proportions separately from the TOML. Restoration uses live handles and unambiguous application/class matches. It does not launch applications. Stop the manager and rename the state file to reset remembered layouts.
+A separate recovery process waits for the manager to exit and reveals windows it marked as hidden. If both processes are terminated, run `widetile recover` while the manager is stopped. A normal exit also attempts to restore original window rectangles. The `state.json` file next to your active `config.toml` stores workspace assignments and layout proportions. Restoration uses live handles and unambiguous application/class matches. It does not launch applications. Stop the manager and rename the state file to reset remembered layouts.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| The tray icon is missing or unresponsive | Run `.\winwideman.exe status`. If the manager is running, you can still use `pause`, `resume`, `reload` and `stop` from the CLI. |
-| A shortcut does nothing | Check `%APPDATA%\WinWideMan\last-error.txt` for shortcuts Windows could not register. Choose another combination in `[keybindings]`. |
-| A window stays out of the layout | Find its handle with `.\winwideman.exe windows`, then run `.\winwideman.exe inspect <HWND>` and check `reason` and `rule`. |
-| Changes to the configuration have no effect | Run `.\winwideman.exe check` to validate the active file. Check `last-error.txt` for reload errors. |
+| The tray icon is missing or unresponsive | Run `.\widetile.exe status`. If the manager is running, you can still use `pause`, `resume`, `reload` and `stop` from the CLI. |
+| A shortcut does nothing | Check `last-error.txt` next to your active `config.toml` for shortcuts Windows could not register. Choose another combination in `[keybindings]`. |
+| A window stays out of the layout | Find its handle with `.\widetile.exe windows`, then run `.\widetile.exe inspect <HWND>` and check `reason` and `rule`. |
+| Changes to the configuration have no effect | Run `.\widetile.exe check` to validate the active file. Check `last-error.txt` for reload errors. |
 
-For live diagnostics, stop the tray application and run `.\winwideman.exe run` in a terminal.
+For live diagnostics, stop the tray application and run `.\widetile.exe run` in a terminal.
 
 ## Development
 
@@ -234,7 +237,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-The Windows integration test shares the manager’s single-instance lock. Run it in an interactive Windows session with WinWideMan stopped.
+The Windows integration test shares the manager’s single-instance lock. Run it in an interactive Windows session with WideTile and any older WinWideMan instance stopped.
 
 ```powershell
 cargo test --locked --test desktop -- --ignored --nocapture

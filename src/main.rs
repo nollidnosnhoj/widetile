@@ -14,7 +14,7 @@ use std::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-const HELP: &str = r#"WinWideMan — automatic Windows tiling
+const HELP: &str = r#"WideTile — automatic window tiling for Windows, tuned for ultrawide displays
   init                         Create the user configuration if missing
   check [file]                 Validate TOML, including rules and shortcuts
   start [--paused]             Start the tray application
@@ -32,7 +32,7 @@ const HELP: &str = r#"WinWideMan — automatic Windows tiling
   action --help                List all actions
 Append --json to windows, processes, inspect, status or bindings for JSON output."#;
 
-const ACTION_HELP: &str = r#"Usage: winwideman action <name> [argument]
+const ACTION_HELP: &str = r#"Usage: widetile action <name> [argument]
   action layout master|dwindle|columns
   action master-position left|center|right
   action workspace-switch 1..9
@@ -47,7 +47,7 @@ Any keybinding action can also be used directly after 'action', e.g. toggle-floa
 fn action_name(args: &[String]) -> Result<String> {
     if let Some(verb @ ("workspace-switch" | "workspace-send")) = args.first().map(String::as_str) {
         let [_, number] = args else {
-            return Err(format!("expected 'winwideman action {verb} <1-9>'").into());
+            return Err(format!("expected 'widetile action {verb} <1-9>'").into());
         };
         if !matches!(number.as_bytes(), [b'1'..=b'9']) {
             return Err(format!("{verb} requires a workspace number from 1 to 9").into());
@@ -67,8 +67,7 @@ fn action_name(args: &[String]) -> Result<String> {
         }
         _ => {
             return Err(
-                "expected 'winwideman action <name> [argument]', see 'winwideman action --help'"
-                    .into(),
+                "expected 'widetile action <name> [argument]', see 'widetile action --help'".into(),
             );
         }
     };
@@ -117,7 +116,7 @@ fn matches(filter: &str, fields: &[&str]) -> bool {
 }
 fn main() {
     if let Err(e) = cli() {
-        eprintln!("winwideman: {e}");
+        eprintln!("widetile: {e}");
         std::process::exit(1)
     }
 }
@@ -132,7 +131,7 @@ fn cli() -> Result<()> {
     let running = !runtime::find().is_null();
     match cmd {
         "help" | "-h" | "--help" => println!("{HELP}"),
-        "--version" | "-V" => println!("winwideman {}", env!("CARGO_PKG_VERSION")),
+        "--version" | "-V" => println!("widetile {}", env!("CARGO_PKG_VERSION")),
         "init" => {
             let dir = config::directory()?;
             fs::create_dir_all(&dir)?;
@@ -171,7 +170,7 @@ fn cli() -> Result<()> {
             let start = Instant::now();
             loop {
                 if child.try_wait()?.is_some() {
-                    return Err("could not start, use 'winwideman run' for details".into());
+                    return Err("could not start, use 'widetile run' for details".into());
                 }
                 if runtime::query(0, 0).is_ok() {
                     break;
@@ -181,7 +180,7 @@ fn cli() -> Result<()> {
                 }
                 std::thread::sleep(Duration::from_millis(60));
             }
-            println!("WinWideMan started (PID {})", child.id());
+            println!("WideTile started (PID {})", child.id());
         }
         "processes" | "list-processes" => {
             let mut ps = native::processes()?;
@@ -250,7 +249,7 @@ fn cli() -> Result<()> {
             let paused = running && runtime::query(0, 0)? == 2;
             if !json {
                 println!(
-                    "WinWideMan {}",
+                    "WideTile {}",
                     if !running {
                         "stopped"
                     } else if paused {
@@ -325,7 +324,7 @@ fn cli() -> Result<()> {
             }
             runtime::send(&action)?;
         }
-        _ => return Err(format!("unknown command '{cmd}', use 'winwideman action <name> [argument]' for actions or 'winwideman help'").into()),
+        _ => return Err(format!("unknown command '{cmd}', use 'widetile action <name> [argument]' for actions or 'widetile help'").into()),
     }
     Ok(())
 }

@@ -35,7 +35,7 @@ pub fn tray(hwnd: HWND, add: bool) {
             hIcon: LoadIconW(null_mut(), IDI_APPLICATION),
             ..Default::default()
         };
-        let tip = wide("WinWideMan");
+        let tip = wide("WideTile");
         icon.szTip[..tip.len()].copy_from_slice(&tip);
         Shell_NotifyIconW(if add { NIM_ADD } else { NIM_DELETE }, &icon);
     }
@@ -79,6 +79,7 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<&'static str> {
 }
 pub fn startup(enabled: bool) -> Result<()> {
     let path = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+    // Reuse the existing Run entry so upgrading does not register a second copy.
     let name = w!("WinWideMan");
     let exe = std::env::current_exe()?;
     let cmd = wide(&format!("\"{}\" start", exe.display()));
@@ -187,7 +188,7 @@ impl Border {
     pub fn new() -> Self {
         unsafe {
             let instance = GetModuleHandleW(null());
-            let class = w!("WinWideMan.Border");
+            let class = w!("WideTile.Border");
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(paint),
                 hInstance: instance,

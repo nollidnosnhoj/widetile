@@ -1,0 +1,218 @@
+# Omitted settings inherit defaults. Set a shortcut to "" to disable it.
+[general]
+start_paused = false
+start_with_windows = false
+focus_follows_mouse = false
+mouse_follows_focus = false
+workspaces = 9
+
+# Leave every window of these applications unmanaged, across all workspaces.
+# Use exact executable names. Set ignore_apps = [] to disable the list.
+# Based on the Komorebi Windows application database. See THIRD-PARTY-NOTICES.txt.
+ignore_apps = [
+    "1Password.exe",
+    "AutoHotkeyUX.exe",
+    "Bloxstrap.exe",
+    "bt.exe",
+    "Camera Hub.exe",
+    "ControlCenter.exe",
+    "copyq.exe",
+    "Core Temp.exe",
+    "CredentialUIBroker.exe",
+    "DDM.exe",
+    "Designer.exe",
+    "DesktopMate.exe",
+    "Dropbox.exe",
+    "Elephicon.exe",
+    "flux.exe",
+    "git-credential-manager.exe",
+    "GoogleDriveFS.exe",
+    "Guitar Rig 7.exe",
+    "keyviz.exe",
+    "komorebi-bar.exe",
+    "komorebi-gui.exe",
+    "LogiBolt.exe",
+    "LogiOptionsUI.exe",
+    "LogiTune.exe",
+    "Microsoft.CmdPal.UI.exe",
+    "msiexec.exe",
+    "MSPCManager.exe",
+    "NohBoard.exe",
+    "paintdotnet.exe",
+    "Paradox Launcher.exe",
+    "payday2_win32_release.exe",
+    "Photo.exe",
+    "pinentry.exe",
+    "Playnite.FullscreenApp.exe",
+    "PowerToys.AdvancedPaste.exe",
+    "PowerToys.ColorPickerUI.exe",
+    "PowerToys.CropAndLock.exe",
+    "PowerToys.FileLocksmithUI.exe",
+    "PowerToys.ImageResizer.exe",
+    "PowerToys.Peek.UI.exe",
+    "PowerToys.PowerAccent.exe",
+    "PowerToys.PowerLauncher.exe",
+    "PowerToys.QuickAccess.exe",
+    "ProcessHacker.exe",
+    "Publisher.exe",
+    "QuickLook.exe",
+    "RepoZ.exe",
+    "SelfService.exe",
+    "ServiceHub.ThreadedWaitDialog.exe",
+    "sideloadly.exe",
+    "SystemInformer.exe",
+    "tcconfig.exe",
+    "TeraCopy.exe",
+    "ueli.exe",
+    "VsDebugConsole.exe",
+    "WaveLink.exe",
+    "WeChatAppEx.exe",
+    "winzip32.exe",
+    "winzip64.exe",
+    "wusa.exe",
+    "zebar.exe",
+    "Zoom.exe",
+]
+
+[appearance]
+inner_gap = 8
+outer_gap = 8
+border_width = 2
+focused_color = "#38BDF8"
+floating_color = "#FBBF24"
+
+[layout]
+default = "master"
+
+[layout.master]
+position = "center"
+width = "50%" # Also accepts "2560px" or "16:9"
+master_count = 1
+first_side = "left"
+new_window_as_master = false
+
+[layout.dwindle]
+split = "longest"
+ratio = 0.5
+
+[layout.columns]
+max_columns = 3
+
+[layout.monocle]
+aspect_ratio = "16:9"
+
+[keybindings]
+"Alt+Enter" = "promote_master"
+"Alt+Space" = "toggle_float"
+"Alt+F" = "monocle"
+"Alt+Shift+F" = "centered_monocle"
+"Alt+M" = "cycle_master"
+"Alt+BracketRight" = "master_more"
+"Alt+BracketLeft" = "master_less"
+"Alt+Slash" = "cycle_layout"
+"Alt+Shift+P" = "toggle_pause"
+"Alt+Shift+R" = "reload"
+"Ctrl+Alt+Shift+Escape" = "stop"
+"Alt+H" = "focus_left"
+"Alt+Shift+H" = "move_left"
+"Alt+Ctrl+H" = "resize_left"
+"Alt+J" = "focus_down"
+"Alt+Shift+J" = "move_down"
+"Alt+Ctrl+J" = "resize_down"
+"Alt+K" = "focus_up"
+"Alt+Shift+K" = "move_up"
+"Alt+Ctrl+K" = "resize_up"
+"Alt+L" = "focus_right"
+"Alt+Shift+L" = "move_right"
+"Alt+Ctrl+L" = "resize_right"
+"Alt+Numpad1" = "anchor_bottom_left"
+"Alt+Numpad2" = "anchor_bottom"
+"Alt+Numpad3" = "anchor_bottom_right"
+"Alt+Numpad4" = "anchor_left"
+"Alt+Numpad5" = "anchor_center"
+"Alt+Numpad6" = "anchor_right"
+"Alt+Numpad7" = "anchor_top_left"
+"Alt+Numpad8" = "anchor_top"
+"Alt+Numpad9" = "anchor_top_right"
+"Alt+1" = "workspace_switch_1"
+"Alt+Shift+1" = "workspace_send_1"
+"Alt+2" = "workspace_switch_2"
+"Alt+Shift+2" = "workspace_send_2"
+"Alt+3" = "workspace_switch_3"
+"Alt+Shift+3" = "workspace_send_3"
+"Alt+4" = "workspace_switch_4"
+"Alt+Shift+4" = "workspace_send_4"
+"Alt+5" = "workspace_switch_5"
+"Alt+Shift+5" = "workspace_send_5"
+"Alt+6" = "workspace_switch_6"
+"Alt+Shift+6" = "workspace_send_6"
+"Alt+7" = "workspace_switch_7"
+"Alt+Shift+7" = "workspace_send_7"
+"Alt+8" = "workspace_switch_8"
+"Alt+Shift+8" = "workspace_send_8"
+"Alt+9" = "workspace_switch_9"
+"Alt+Shift+9" = "workspace_send_9"
+
+# [[workspaces]]
+# id = 2
+# name = "Communication"
+# layout = "columns"
+# position = "right"
+# width = "45%"
+# master_count = 1
+
+# Use the exact prompt title for your browser to avoid matching normal tabs.
+# [[rules]]
+# process = "firefox.exe"
+# title = "(?i)^Bitwarden"
+# action = "float"
+# position = "center"
+# sticky = true
+
+# [[rules]]
+# process = "Code.exe"
+# workspace = 1
+# action = "tile"
+# master = true
+
+# Windows utilities float at their own size and position.
+# The first matching rule wins. Put more specific rules above these.
+[[rules]]
+process = "Taskmgr.exe"
+action = "float"
+
+[[rules]]
+process = "resmon.exe"
+action = "float"
+
+[[rules]]
+process = "SystemSettings.exe"
+action = "float"
+
+[[rules]]
+process = "CalculatorApp.exe"
+action = "float"
+
+[[rules]]
+process = "calc.exe"
+action = "float"
+
+[[rules]]
+process = "SnippingTool.exe"
+action = "float"
+
+[[rules]]
+process = "SndVol.exe"
+action = "float"
+
+[[rules]]
+process = "charmap.exe"
+action = "float"
+
+[[rules]]
+process = "Magnify.exe"
+action = "float"
+
+[[rules]]
+process = "osk.exe"
+action = "float"

@@ -188,10 +188,30 @@ impl Rule {
     }
 }
 pub fn directory() -> Result<PathBuf> {
-    Ok(
-        PathBuf::from(std::env::var_os("APPDATA").ok_or("APPDATA is unavailable")?)
-            .join("WinWideMan"),
-    )
+    let root = PathBuf::from(std::env::var_os("APPDATA").ok_or("APPDATA is unavailable")?);
+    profile_directory(&root)
+}
+
+pub(crate) fn profile_directory(root: &std::path::Path) -> Result<PathBuf> {
+    let dir = root.join("WideTile");
+    let previous = root.join("WinWideMan");
+    if !dir.try_exists()? && previous.is_dir() {
+        // Publish a complete profile once. Leave the original and all backups
+        // intact, and never re-import a file the user subsequently removed.
+        let staging = tempfile::tempdir_in(root)?;
+        for name in ["config.toml", "state.json"] {
+            let file = previous.join(name);
+            if file.try_exists()? {
+                fs::copy(file, staging.path().join(name))?;
+            }
+        }
+        if let Err(e) = fs::rename(staging.path(), &dir)
+            && !dir.is_dir()
+        {
+            return Err(e.into());
+        }
+    }
+    Ok(dir)
 }
 pub fn load() -> Result<Config> {
     let path = directory()?.join("config.toml");
@@ -236,8 +256,13 @@ pub fn color(s: &str) -> Result<u32> {
         .ok_or("use #RRGGBB")?;
     Ok(u32::from_str_radix(v, 16)?.swap_bytes() >> 8)
 }
-pub fn parse(input: &str) -> Result<Config> {
-    let mut base: toml::Value = toml::from_str(DEFAULT)?;
+// The editor uses the same ordered rules when restoring missing utility rules.
+pub fn defaults() -> Result<toml::Value> {
+    Ok(toml::from_str(DEFAULT)?)
+}
+
+pub fn merged(input: &str) -> Result<toml::Value> {
+    let mut base = defaults()?;
     let mut changes: toml::Value = toml::from_str(input.trim_start_matches('\u{feff}'))?;
     if let Some(m) = changes
         .get_mut("layout")
@@ -248,7 +273,10 @@ pub fn parse(input: &str) -> Result<Config> {
         m.insert("master_count".into(), n);
     }
     merge(&mut base, changes);
-    let mut c: Config = base.try_into()?;
+    Ok(base)
+}
+pub fn parse(input: &str) -> Result<Config> {
+    let mut c: Config = merged(input)?.try_into()?;
     let mut ignored = HashSet::new();
     for name in c.general.ignore_apps.drain() {
         let name = name.trim();
@@ -290,11 +318,16 @@ pub fn parse(input: &str) -> Result<Config> {
                 .is_some_and(|w| width(w, 5120, 1440).is_none())
             || ws.master_count.is_some_and(|v| !(1..=128).contains(&v))
         {
-            return Err("invalid or duplicate workspace".into());
+            return Err(format!(
+                "Invalid or duplicate workspace {} (configured range 1–{}).",
+                ws.id, g.workspaces
+            )
+            .into());
         }
     }
-    for rule in &mut c.rules {
-        rule.compile(g.workspaces)?
+    for (i, rule) in c.rules.iter_mut().enumerate() {
+        rule.compile(g.workspaces)
+            .map_err(|e| format!("Window rule #{} — {e}", i + 1))?
     }
     let mut used = HashSet::new();
     let commands = commands();

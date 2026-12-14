@@ -35,7 +35,7 @@ pub fn tray(hwnd: HWND, add: bool) {
             hIcon: LoadIconW(null_mut(), IDI_APPLICATION),
             ..Default::default()
         };
-        let tip = wide("WinWideMan");
+        let tip = wide("WideTile");
         icon.szTip[..tip.len()].copy_from_slice(&tip);
         Shell_NotifyIconW(if add { NIM_ADD } else { NIM_DELETE }, &icon);
     }
@@ -48,6 +48,7 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<&'static str> {
         }
         for (i, name) in [
             if paused { "Resume" } else { "Pause" },
+            "Settings...",
             "Reload configuration",
             "Exit",
         ]
@@ -71,16 +72,25 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<&'static str> {
         PostMessageW(hwnd, WM_NULL, 0, 0);
         match n {
             1 => Some("toggle_pause"),
-            2 => Some("reload"),
-            3 => Some("stop"),
+            2 => Some("settings"),
+            3 => Some("reload"),
+            4 => Some("stop"),
             _ => None,
         }
     }
 }
 pub fn startup(enabled: bool) -> Result<()> {
-    let path = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-    let name = w!("WinWideMan");
     let exe = std::env::current_exe()?;
+    startup_entry(w!("WideTile"), &exe, enabled)?;
+    // Only retire an older registration from this same installation directory.
+    startup_entry(
+        w!("WinWideMan"),
+        &exe.with_file_name("winwideman.exe"),
+        false,
+    )
+}
+fn startup_entry(name: *const u16, exe: &std::path::Path, enabled: bool) -> Result<()> {
+    let path = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
     let cmd = wide(&format!("\"{}\" start", exe.display()));
     if !enabled {
         let mut current = vec![0u16; cmd.len()];
@@ -187,7 +197,7 @@ impl Border {
     pub fn new() -> Self {
         unsafe {
             let instance = GetModuleHandleW(null());
-            let class = w!("WinWideMan.Border");
+            let class = w!("WideTile.Border");
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(paint),
                 hInstance: instance,

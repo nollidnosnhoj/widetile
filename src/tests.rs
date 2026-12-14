@@ -193,32 +193,70 @@ fn manager(input: &str) -> Manager {
     Manager::new(parse(input).unwrap())
 }
 #[test]
-fn default_ignore_list_matches_exact_executables() {
-    let cfg = parse(DEFAULT).unwrap();
-    for exe in [
-        "1password.EXE",
-        "Core Temp.exe",
-        "PowerToys.Peek.UI.exe",
-        "Zoom.exe",
-    ] {
-        assert!(cfg.general.ignores(exe), "{exe}");
+fn widetile_imports_the_previous_profile_once() {
+    use std::fs;
+    let root = tempfile::tempdir().unwrap();
+    let previous = root.path().join("WinWideMan");
+    fs::create_dir(&previous).unwrap();
+    let original = "[general]\nignore_apps = ['Manual.exe']\n";
+    fs::write(previous.join("config.toml"), original).unwrap();
+    fs::write(previous.join("state.json"), "{}").unwrap();
+    fs::write(previous.join("last-error.txt"), "stale").unwrap();
+
+    let current = profile_directory(root.path()).unwrap();
+    assert_eq!(current, root.path().join("WideTile"));
+    assert_eq!(
+        fs::read_to_string(current.join("config.toml")).unwrap(),
+        original
+    );
+    assert_eq!(
+        fs::read_to_string(current.join("state.json")).unwrap(),
+        "{}"
+    );
+    assert!(!current.join("last-error.txt").exists());
+
+    fs::write(current.join("config.toml"), "# updated").unwrap();
+    fs::remove_file(current.join("state.json")).unwrap();
+    let next = profile_directory(root.path()).unwrap();
+    assert_eq!(
+        fs::read_to_string(next.join("config.toml")).unwrap(),
+        "# updated"
+    );
+    assert!(!next.join("state.json").exists());
+    assert_eq!(
+        fs::read_to_string(previous.join("config.toml")).unwrap(),
+        original
+    );
+}
+
+#[test]
+fn default_utilities_are_rules_and_the_ignore_list_is_opt_in() {
+    for input in [DEFAULT, "", "[general]\nignore_apps = []"] {
+        let cfg = parse(input).unwrap();
+        assert!(cfg.general.ignore_apps.is_empty());
+        assert_eq!(cfg.rules.len(), 10);
+        assert!(
+            cfg.rules
+                .iter()
+                .all(|rule| rule.action == Some(Action::Float))
+        );
     }
-    for exe in [
-        "MyZoom.exe",
-        "Zoom.exe.bak",
-        "explorer.exe",
-        "SnippingTool.exe",
-        "Taskmgr.exe",
-    ] {
-        assert!(!cfg.general.ignores(exe), "{exe}");
-    }
+}
+
+#[test]
+fn custom_ignore_list_matches_exact_executables() {
+    let cfg = parse("[general]\nignore_apps = ['Zoom.exe', 'Example Tool.exe']").unwrap();
+    assert!(cfg.general.ignores("ZOOM.EXE"));
+    assert!(cfg.general.ignores("Example Tool.exe"));
+    assert!(!cfg.general.ignores("MyZoom.exe"));
+    assert!(!cfg.general.ignores("Zoom.exe.bak"));
     for entry in ["", "  ", "*.exe", "C:/Tools/Zoom.exe"] {
         assert!(parse(&format!("[general]\nignore_apps = ['{entry}']")).is_err());
     }
 }
 
 #[test]
-fn app_list_replaces_defaults_and_overrides_window_rules() {
+fn app_list_deduplicates_names_and_overrides_window_rules() {
     let mut m = manager(
         r#"
         [general]
@@ -255,7 +293,7 @@ fn app_list_replaces_defaults_and_overrides_window_rules() {
 
 #[test]
 fn reloading_ignore_list_releases_hidden_windows_and_allows_reentry() {
-    let mut m = manager("[general]\nignore_apps = []");
+    let mut m = manager("");
     let mut w = Window {
         process: "Zoom.exe".into(),
         ..win(1)
@@ -268,7 +306,7 @@ fn reloading_ignore_list_releases_hidden_windows_and_allows_reentry() {
         vec![Change::Hide(1)]
     );
     w.hidden = true;
-    m.reload(parse("").unwrap());
+    m.reload(parse("[general]\nignore_apps = ['Zoom.exe']").unwrap());
     assert_eq!(
         m.reconcile(vec![w.clone()], screens(), 0),
         vec![Change::Reveal(1)]
@@ -282,7 +320,7 @@ fn reloading_ignore_list_releases_hidden_windows_and_allows_reentry() {
 }
 
 #[test]
-fn default_utilities_float_without_moving_or_displacing_the_master() {
+fn default_utilities_float_without_displacing_the_master() {
     let mut m = manager(DEFAULT);
     let mut apps = vec![Window {
         title: "Task Manager".into(),
@@ -315,6 +353,9 @@ fn default_utilities_float_without_moving_or_displacing_the_master() {
     assert_eq!(m.tiles[&1], master);
     for w in &apps[1..] {
         assert!(m.info(w.hwnd).unwrap().1, "{}", w.process);
+        let info = super::window_info(w, &m.cfg, false);
+        assert_eq!(info["reason"], "floating rule");
+        assert!(info["rule"].is_number());
     }
     apps[1].title = "Processes".into();
     apps.push(Window {
@@ -339,6 +380,9 @@ fn utility_defaults_can_be_overridden_or_disabled() {
         m.reconcile(vec![taskmgr.clone()], screens(), 1);
         assert!(m.tiles.contains_key(&1));
     }
+    let mut m = manager("[general]\nignore_apps = ['Taskmgr.exe']");
+    m.reconcile(vec![taskmgr], screens(), 1);
+    assert!(m.info(1).is_none());
 }
 #[test]
 fn dynamic_rules_respect_manual_overrides() {

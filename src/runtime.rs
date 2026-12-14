@@ -19,7 +19,7 @@ use windows_sys::{
     core::w,
 };
 
-const CLASS: *const u16 = w!("WinWideMan.Control");
+const CLASS: *const u16 = w!("WideTile.Control");
 const ACTION: u32 = WM_APP + 1;
 const QUERY: u32 = WM_APP + 2;
 const EVENT: u32 = WM_APP + 3;
@@ -62,7 +62,7 @@ pub fn find() -> HWND {
 fn request(msg: u32, w: usize, l: usize) -> Result<usize> {
     let h = find();
     if h.is_null() {
-        return Err("WinWideMan is not running".into());
+        return Err("WideTile is not running".into());
     }
     let mut result = 0;
     if unsafe {
@@ -90,7 +90,7 @@ pub fn send(action: &str) -> Result<()> {
         .position(|a| a == action)
         .ok_or_else(|| {
             format!(
-                "unknown action '{}', see 'winwideman action --help'",
+                "unknown action '{}', see 'widetile action --help'",
                 action.replace('_', "-")
             )
         })?;
@@ -227,9 +227,10 @@ fn log(message: &str) {
 }
 fn singleton() -> Result<HANDLE> {
     unsafe {
+        // Share the lock with earlier builds so both cannot manage the desktop.
         let mutex = CreateMutexW(null(), 0, w!("Local\\WinWideMan.1"));
         if mutex.is_null() || GetLastError() == ERROR_ALREADY_EXISTS {
-            return Err("WinWideMan already running or unable to acquire mutex".into());
+            return Err("WideTile already running or unable to acquire mutex".into());
         }
         Ok(mutex)
     }
@@ -377,6 +378,12 @@ pub fn run(paused: bool) -> Result<()> {
         if let Some(cmd) = action {
             match cmd {
                 "stop" => break,
+                "settings" => {
+                    if let Err(e) = desktop::spawn(&["settings"]) {
+                        log(&format!("Cannot open settings: {e}"));
+                    }
+                    continue;
+                }
                 "reload" => {
                     let loaded = fs::read_to_string(&file)
                         .map_err(|e| e.to_string())

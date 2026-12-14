@@ -39,7 +39,7 @@ fn launch(desktop: &str, appdata: &str, args: &str) -> Child {
     let mut block: Vec<u16> = env.iter().flat_map(|s| wide(s)).collect();
     block.push(0);
     let mut name = wide(desktop);
-    let mut cmd = wide(&format!("\"{}\" {args}", env!("CARGO_BIN_EXE_winwideman")));
+    let mut cmd = wide(&format!("\"{}\" {args}", env!("CARGO_BIN_EXE_widetile")));
     let startup = STARTUPINFOW {
         cb: size_of::<STARTUPINFOW>() as u32,
         lpDesktop: name.as_mut_ptr(),
@@ -144,6 +144,7 @@ fn bounds(h: HWND) -> (i32, i32, i32, i32) {
 }
 
 fn check_tray_menu(control: HWND) {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_DOWN, VK_RETURN};
     const TRAY: u32 = WM_APP + 10;
     unsafe {
         let thread = GetWindowThreadProcessId(control, null_mut());
@@ -174,17 +175,24 @@ fn check_tray_menu(control: HWND) {
         wait_for("dismiss tray menu", || !menu_open());
         assert_ne!(PostMessageW(control, TRAY, 1, WM_RBUTTONUP as isize), 0);
         wait_for("tray menu after a posted right-click", menu_open);
-        PostMessageW(control, WM_CANCELMODE, 0, 0);
+        // Select the second item without sending physical keyboard input.
+        for key in [VK_DOWN, VK_DOWN, VK_RETURN] {
+            assert_ne!(PostMessageW(control, WM_KEYDOWN, key as usize, 1), 0);
+        }
         wait_for("dismiss tray menu", || !menu_open());
+        let settings = || FindWindowW(null(), w!("WideTile Settings"));
+        wait_for("settings launched from the tray", || !settings().is_null());
+        assert_ne!(PostMessageW(settings(), WM_CLOSE, 0, 0), 0);
+        wait_for("close tray settings", || settings().is_null());
     }
 }
 #[test]
-#[ignore = "requires an interactive Windows session and no running WinWideMan"]
+#[ignore = "requires an interactive Windows session and no running WideTile"]
 fn windows_on_private_desktop() {
-    let name = format!("WinWideManTest{}", std::process::id());
+    let name = format!("WideTileTest{}", std::process::id());
     let temp = env::temp_dir().join(&name);
     fs::create_dir(&temp).unwrap();
-    let dir = temp.join("WinWideMan");
+    let dir = temp.join("WideTile");
     fs::create_dir_all(&dir).unwrap();
     let file = dir.join("config.toml");
     let mut config: toml::Table = toml::from_str(include_str!("../config.toml")).unwrap();
@@ -216,7 +224,19 @@ fn windows_on_private_desktop() {
         assert!(!desk.is_null());
         assert_ne!(SetThreadDesktop(desk), 0);
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        let class = w!("WWM.Test");
+        let editor = start("settings");
+        let settings = || FindWindowW(null(), w!("WideTile Settings"));
+        wait_for("settings window", || {
+            !settings().is_null() && IsWindowVisible(settings()) != 0
+        });
+        assert_ne!(PostMessageW(settings(), WM_CLOSE, 0, 0), 0);
+        wait_for("settings exit", || {
+            WaitForSingleObject(editor.0, 0) == WAIT_OBJECT_0
+        });
+        let mut code = 1;
+        GetExitCodeProcess(editor.0, &mut code);
+        assert_eq!(code, 0);
+        let class = w!("WideTile.Test");
         let module = windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(null());
         assert_ne!(
             RegisterClassW(&WNDCLASSW {
@@ -250,9 +270,9 @@ fn windows_on_private_desktop() {
         let borderless = bounds(b);
         let manager = start("run --paused");
         wait_for("control window on private desktop", || {
-            !FindWindowW(w!("WinWideMan.Control"), null()).is_null()
+            !FindWindowW(w!("WideTile.Control"), null()).is_null()
         });
-        check_tray_menu(FindWindowW(w!("WinWideMan.Control"), null()));
+        check_tray_menu(FindWindowW(w!("WideTile.Control"), null()));
         assert_eq!(bounds(a), original);
         command("resume");
         command("action workspace-switch 2");
@@ -318,7 +338,7 @@ fn windows_on_private_desktop() {
         fs::write(&file, reloaded).unwrap();
         wait_for("live reload", || bounds(a).2 > tiled.2);
         let resized = bounds(a);
-        let control = FindWindowW(w!("WinWideMan.Control"), null());
+        let control = FindWindowW(w!("WideTile.Control"), null());
         // Exercise both registered IDs without sending physical keyboard input.
         for id in 0..2 {
             assert_ne!(PostMessageW(control, WM_HOTKEY, id, 0), 0);

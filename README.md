@@ -1,3 +1,7 @@
+Disclaimer: This program is 100% vibe-coded. I have not looked at the code, nor I will ever look at the code. Use at your own risk.
+
+---
+
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
 # WideTile

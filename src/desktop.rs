@@ -48,6 +48,7 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<&'static str> {
         }
         for (i, name) in [
             if paused { "Resume" } else { "Pause" },
+            "Settings...",
             "Reload configuration",
             "Exit",
         ]
@@ -71,8 +72,9 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<&'static str> {
         PostMessageW(hwnd, WM_NULL, 0, 0);
         match n {
             1 => Some("toggle_pause"),
-            2 => Some("reload"),
-            3 => Some("stop"),
+            2 => Some("settings"),
+            3 => Some("reload"),
+            4 => Some("stop"),
             _ => None,
         }
     }

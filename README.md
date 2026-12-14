@@ -12,7 +12,7 @@ WideTile is an automatic tiling window manager for Windows, tuned for ultrawide 
 └────────────┴────────────────────────┴────────────┘
 ```
 
-[Controls](#controls) · [Layouts](#layouts-and-workspaces) · [Ignore list](#ignore-entire-applications) · [Window rules](#discover-windows-and-create-rules) · [Troubleshooting](#troubleshooting)
+[Settings](#configuration) · [Controls](#controls) · [Layouts](#layouts-and-workspaces) · [Ignore list](#ignore-entire-applications) · [Window rules](#discover-windows-and-create-rules) · [Troubleshooting](#troubleshooting)
 
 ## First run
 
@@ -42,6 +42,23 @@ When you’re ready to tile existing windows, right-click the tray icon and choo
 Use `start` for automatic tiling on launch. The tray menu also lets you pause, reload the configuration or exit. **Ctrl+Alt+Shift+Escape** exits by default. You can also run `.\widetile.exe stop`.
 
 ## Configuration
+
+Right-click the WideTile tray icon and choose **Settings...**. You can also open the editor while the manager is stopped.
+
+```powershell
+.\widetile.exe settings
+```
+
+- **General** controls startup, focus behavior and the number of workspaces per monitor.
+- **Appearance** and **Layouts** preview five windows on a sample 5120 × 1440 desktop. The preview uses the default layout and ignores workspace overrides.
+- **Workspaces** lets you name a workspace and override its layout or master settings.
+- **Shortcuts** lets you search for an action or select **Disabled**. To move a shortcut, disable the old combination, add the new one and choose its action.
+- **Window rules** matches windows by process, title or class. Use the arrows to change priority. **Add default rules** appends missing Windows utility rules.
+- **Ignored apps** lists one executable per line. The defaults cover Windows shell dialogs and overlays.
+
+**Save changes** validates your edits and writes them to the active configuration. The running manager reloads the file automatically. If the manager is stopped, it applies the settings, including Windows startup registration, on its next run. **Reload** reads the file again. If another editor changed the file, reload before saving to avoid overwriting those changes.
+
+### Editing TOML directly
 
 New installs use `%APPDATA%\WideTile\config.toml`. If you’re upgrading from WinWideMan and the WideTile folder does not exist yet, WideTile uses your existing `%APPDATA%\WinWideMan` folder for configuration, session state and logs. The [bundled example](config.toml) lists defaults and can be used as a template. `init` prints the active configuration path and preserves existing settings. To edit and validate your configuration in PowerShell, run
 
@@ -131,7 +148,7 @@ Each monitor has its own set of one to nine workspaces, configured with `general
 
 ## Ignore entire applications
 
-Edit `ignore_apps` in the existing `[general]` section. Use the executable names shown by `widetile processes`. For example, this configuration leaves Discord and Steam unmanaged.
+Use **Settings → Ignored apps** or edit `ignore_apps` in the existing `[general]` section. Use the executable names shown by `widetile processes`. For example, this configuration leaves Discord and Steam unmanaged.
 
 ```toml
 [general]
@@ -150,7 +167,9 @@ An upgrade preserves any `ignore_apps` array already in your configuration. Remo
 
 The initial configuration floats Task Manager, Resource Monitor, Windows Settings, Calculator, Snipping Tool, Volume Mixer, Character Map, Magnifier and On-Screen Keyboard. Each keeps its own size and position. The rules match executable names, so a browser tab with the same title stays tiled.
 
-Edit the corresponding `[[rules]]` entry to change a default. The first match wins, so put more specific rules above the defaults. If you write a configuration from scratch, a custom rule list replaces the bundled list. To disable all rules, put `rules = []` at the top of the file before any table headers and remove all `[[rules]]` entries.
+Edit rules in **Settings → Window rules** or use one `[[rules]]` entry per rule. The first match wins, so put specific rules first. **Add default rules** appends missing utility rules after your existing rules. It preserves any rule that already covers the entire executable. To apply a rule to an ignored app, remove it from **Ignored apps**.
+
+A custom rule list replaces the defaults. To disable all rules in TOML, remove all `[[rules]]` entries and put `rules = []` at the top of the file before any table headers.
 
 Use the CLI to find the executable, title, class, window handle (HWND) and reason a window is managed or excluded. Listing commands work while the manager is stopped. A process may own many windows or none.
 
@@ -233,6 +252,8 @@ For live diagnostics, stop the tray application and run `.\widetile.exe run` in 
 
 ## Development
 
+The settings window uses [GPUI](https://gpui.rs/) through [GPUI Kit](https://gpui-kit.com/). The tray starts the editor in a separate process using the same executable. Regular tests include a headless GPUI interaction test that writes to a temporary directory.
+
 ```powershell
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
@@ -245,4 +266,4 @@ The Windows integration test shares the manager’s single-instance lock. Run it
 cargo test --locked --test desktop -- --ignored --nocapture
 ```
 
-The test creates a private desktop with test windows and a temporary configuration. It exercises sent and posted tray clicks, custom hotkeys, layout changes, application exclusions, late title matching, configuration reload, workspace switching and recovery after normal exit or forced termination. It never switches the input desktop.
+The test creates a private desktop with test windows and a temporary configuration. It opens and closes the native settings window and exercises sent and posted tray clicks, custom hotkeys, layout changes, application exclusions, late title matching, configuration reload, workspace switching and recovery after normal exit or forced termination. It never switches the input desktop.

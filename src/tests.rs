@@ -193,6 +193,34 @@ fn manager(input: &str) -> Manager {
     Manager::new(parse(input).unwrap())
 }
 #[test]
+fn settings_and_manager_use_the_existing_profile_until_widetile_has_its_own() {
+    let root = tempfile::tempdir().unwrap();
+    let current = root.path().join("WideTile");
+    let legacy = root.path().join("WinWideMan");
+    assert_eq!(profile_directory(root.path()).unwrap(), current);
+    std::fs::create_dir(&legacy).unwrap();
+    assert_eq!(profile_directory(root.path()).unwrap(), legacy);
+    assert!(!current.exists());
+    std::fs::create_dir(&current).unwrap();
+    assert_eq!(profile_directory(root.path()).unwrap(), current);
+}
+
+#[test]
+fn utility_rules_are_independent_of_shell_exclusions() {
+    for input in [DEFAULT, "", "[general]\nignore_apps = []"] {
+        let cfg = parse(input).unwrap();
+        assert_eq!(cfg.rules.len(), 10);
+        assert!(
+            cfg.rules
+                .iter()
+                .all(|rule| rule.action == Some(Action::Float))
+        );
+        assert!(!cfg.general.ignores("Taskmgr.exe"));
+        assert!(!cfg.general.ignores("SnippingTool.exe"));
+    }
+}
+
+#[test]
 fn default_ignore_list_matches_exact_executables() {
     let cfg = parse(DEFAULT).unwrap();
     for exe in [
@@ -317,6 +345,9 @@ fn default_utilities_float_without_moving_or_displacing_the_master() {
     assert_eq!(m.tiles[&1], master);
     for w in &apps[1..] {
         assert!(m.info(w.hwnd).unwrap().1, "{}", w.process);
+        let info = super::window_info(w, &m.cfg, false);
+        assert_eq!(info["reason"], "floating rule");
+        assert!(info["rule"].is_number());
     }
     apps[1].title = "Processes".into();
     apps.push(Window {
@@ -341,6 +372,9 @@ fn utility_defaults_can_be_overridden_or_disabled() {
         m.reconcile(vec![taskmgr.clone()], screens(), 1);
         assert!(m.tiles.contains_key(&1));
     }
+    let mut m = manager("[general]\nignore_apps = ['Taskmgr.exe']");
+    m.reconcile(vec![taskmgr], screens(), 1);
+    assert!(m.info(1).is_none());
 }
 #[test]
 fn dynamic_rules_respect_manual_overrides() {

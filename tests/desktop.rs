@@ -144,6 +144,7 @@ fn bounds(h: HWND) -> (i32, i32, i32, i32) {
 }
 
 fn check_tray_menu(control: HWND) {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_DOWN, VK_RETURN};
     const TRAY: u32 = WM_APP + 10;
     unsafe {
         let thread = GetWindowThreadProcessId(control, null_mut());
@@ -174,8 +175,15 @@ fn check_tray_menu(control: HWND) {
         wait_for("dismiss tray menu", || !menu_open());
         assert_ne!(PostMessageW(control, TRAY, 1, WM_RBUTTONUP as isize), 0);
         wait_for("tray menu after a posted right-click", menu_open);
-        PostMessageW(control, WM_CANCELMODE, 0, 0);
+        // Select the second item without sending physical keyboard input.
+        for key in [VK_DOWN, VK_DOWN, VK_RETURN] {
+            assert_ne!(PostMessageW(control, WM_KEYDOWN, key as usize, 1), 0);
+        }
         wait_for("dismiss tray menu", || !menu_open());
+        let settings = || FindWindowW(null(), w!("WideTile Settings"));
+        wait_for("settings launched from the tray", || !settings().is_null());
+        assert_ne!(PostMessageW(settings(), WM_CLOSE, 0, 0), 0);
+        wait_for("close tray settings", || settings().is_null());
     }
 }
 #[test]
@@ -216,6 +224,18 @@ fn windows_on_private_desktop() {
         assert!(!desk.is_null());
         assert_ne!(SetThreadDesktop(desk), 0);
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        let editor = start("settings");
+        let settings = || FindWindowW(null(), w!("WideTile Settings"));
+        wait_for("settings window", || {
+            !settings().is_null() && IsWindowVisible(settings()) != 0
+        });
+        assert_ne!(PostMessageW(settings(), WM_CLOSE, 0, 0), 0);
+        wait_for("settings exit", || {
+            WaitForSingleObject(editor.0, 0) == WAIT_OBJECT_0
+        });
+        let mut code = 1;
+        GetExitCodeProcess(editor.0, &mut code);
+        assert_eq!(code, 0);
         let class = w!("WWM.Test");
         let module = windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(null());
         assert_ne!(

@@ -378,6 +378,12 @@ pub fn run(paused: bool) -> Result<()> {
         if let Some(cmd) = action {
             match cmd {
                 "stop" => break,
+                "settings" => {
+                    if let Err(e) = desktop::spawn(&["settings"]) {
+                        log(&format!("Cannot open settings: {e}"));
+                    }
+                    continue;
+                }
                 "reload" => {
                     let loaded = fs::read_to_string(&file)
                         .map_err(|e| e.to_string())

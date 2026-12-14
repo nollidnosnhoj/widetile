@@ -4,6 +4,7 @@ mod layout;
 mod manager;
 mod native;
 mod runtime;
+mod settings;
 #[cfg(test)]
 mod tests;
 use native::Kind;
@@ -16,6 +17,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 const HELP: &str = r#"WideTile — automatic window tiling for Windows, tuned for ultrawide displays
   init                         Create the user configuration if missing
+  settings                     Edit settings, window rules and ignored apps
   check [file]                 Validate TOML, including rules and shortcuts
   start [--paused]             Start the tray application
   run [--paused]               Run in this terminal
@@ -132,6 +134,7 @@ fn cli() -> Result<()> {
     match cmd {
         "help" | "-h" | "--help" => println!("{HELP}"),
         "--version" | "-V" => println!("widetile {}", env!("CARGO_PKG_VERSION")),
+        "settings" => settings::run(),
         "init" => {
             let dir = config::directory()?;
             fs::create_dir_all(&dir)?;

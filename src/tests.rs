@@ -196,19 +196,21 @@ fn manager(input: &str) -> Manager {
 fn default_ignore_list_matches_exact_executables() {
     let cfg = parse(DEFAULT).unwrap();
     for exe in [
-        "1password.EXE",
-        "Core Temp.exe",
-        "PowerToys.Peek.UI.exe",
-        "Zoom.exe",
+        "CREDENTIALUIBROKER.EXE",
+        "FilePicker.exe",
+        "PrintDialog.exe",
+        "ScreenClippingHost.exe",
+        "SearchUI.exe",
     ] {
         assert!(cfg.general.ignores(exe), "{exe}");
     }
     for exe in [
-        "MyZoom.exe",
-        "Zoom.exe.bak",
+        "MyPrintDialog.exe",
+        "PrintDialog.exe.bak",
         "explorer.exe",
         "SnippingTool.exe",
         "Taskmgr.exe",
+        "Zoom.exe",
     ] {
         assert!(!cfg.general.ignores(exe), "{exe}");
     }
@@ -231,7 +233,7 @@ fn app_list_replaces_defaults_and_overrides_window_rules() {
     "#,
     );
     assert_eq!(m.cfg.general.ignore_apps.len(), 1);
-    assert!(!m.cfg.general.ignores("Zoom.exe"));
+    assert!(!m.cfg.general.ignores("PrintDialog.exe"));
     let apps = vec![
         win(1),
         Window {
@@ -257,7 +259,7 @@ fn app_list_replaces_defaults_and_overrides_window_rules() {
 fn reloading_ignore_list_releases_hidden_windows_and_allows_reentry() {
     let mut m = manager("[general]\nignore_apps = []");
     let mut w = Window {
-        process: "Zoom.exe".into(),
+        process: "PrintDialog.exe".into(),
         ..win(1)
     };
     m.reconcile(vec![w.clone()], screens(), 1);

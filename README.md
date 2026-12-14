@@ -131,18 +131,20 @@ Each monitor has its own set of one to nine workspaces, configured with `general
 
 ## Ignore entire applications
 
-Edit `ignore_apps` in the existing `[general]` section. Use the executable names shown by `widetile processes`. For example, this configuration leaves two applications unmanaged.
+Edit `ignore_apps` in the existing `[general]` section. Use the executable names shown by `widetile processes`. For example, this configuration leaves Discord and Steam unmanaged.
 
 ```toml
 [general]
-ignore_apps = ["1Password.exe", "Zoom.exe"]
+ignore_apps = ["Discord.exe", "steam.exe"]
 ```
 
 Matching uses the complete executable name and ignores capitalization. The list takes priority over all `[[rules]]`. Ignored windows keep their size and position, stay visible across WideTile workspaces, and are excluded from window actions. Adding an app while WideTile is running also reveals any of its windows hidden by WideTile. Both `windows` and `inspect` report `ignored by app list`.
 
 Your array replaces the defaults. Add entries to the existing array to keep them, or set `ignore_apps = []` to clear the list. For a single popup, use a window rule with `action = "ignore"` and a title or class match.
 
-The bundled list comes from the [Komorebi Windows application database](https://github.com/LGUG2Z/komorebi-application-specific-configuration/blob/eeade178136050c3c7b5447e3644995e00446867/applications.json). It includes only standalone, exact executable matches from the ignore rules. Snipping Tool keeps its existing floating rule. The list is stored locally and never downloaded at runtime. See [third-party notices](THIRD-PARTY-NOTICES.txt).
+The bundled list covers Windows shell dialogs and overlays, including file and print pickers and the screen capture overlay. The executable names were checked against installed Windows components and [Microsoft’s documentation for Windows Search](https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search). Snipping Tool has a separate floating rule.
+
+An upgrade preserves any `ignore_apps` array already in your configuration. Remove that setting to inherit the bundled list, or edit your array to keep your own exclusions.
 
 ## Discover windows and create rules
 

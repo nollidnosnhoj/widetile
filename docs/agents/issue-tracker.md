@@ -1,7 +1,7 @@
 # GitHub Issues
 
 Use `gh` from the repo root. Before the first issue creation in each session,
-verify `gh repo view --json nameWithOwner` returns `nollidnosnhoj/winwideman`.
+verify `gh repo view --json nameWithOwner` returns `nollidnosnhoj/widetile`.
 If the target differs, confirm it with the user before publishing.
 
 ## Issues and specs

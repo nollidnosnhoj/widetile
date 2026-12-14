@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Track issues and specs in GitHub Issues for `nollidnosnhoj/winwideman`. See `docs/agents/issue-tracker.md`.
+Track issues and specs in GitHub Issues for `nollidnosnhoj/widetile`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

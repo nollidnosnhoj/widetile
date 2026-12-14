@@ -80,17 +80,10 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<&'static str> {
     }
 }
 pub fn startup(enabled: bool) -> Result<()> {
-    let exe = std::env::current_exe()?;
-    startup_entry(w!("WideTile"), &exe, enabled)?;
-    // Only retire an older registration from this same installation directory.
-    startup_entry(
-        w!("WinWideMan"),
-        &exe.with_file_name("winwideman.exe"),
-        false,
-    )
-}
-fn startup_entry(name: *const u16, exe: &std::path::Path, enabled: bool) -> Result<()> {
     let path = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+    // Reuse the existing Run entry so upgrading does not register a second copy.
+    let name = w!("WinWideMan");
+    let exe = std::env::current_exe()?;
     let cmd = wide(&format!("\"{}\" start", exe.display()));
     if !enabled {
         let mut current = vec![0u16; cmd.len()];

@@ -142,7 +142,11 @@ fn edit_settings_in_a_window(cx: &mut TestAppContext) {
             .into_iter()
             .find(|element| element.value().is_some())
             .unwrap();
-        assert_eq!(apps.value(), Some(""));
+        let names = apps.value().unwrap().lines().collect::<Vec<_>>();
+        assert!(names.contains(&"PrintDialog.exe"));
+        assert!(names.contains(&"ScreenClippingHost.exe"));
+        assert!(!names.contains(&"SnippingTool.exe"));
+        assert!(!names.contains(&"Taskmgr.exe"));
         window.click(apps.path().last().unwrap().clone(), cx);
         window.press("ctrl-a", cx);
         window.input("Camera Hub.exe\nExampleTool.exe", cx);

@@ -214,7 +214,8 @@ pub fn enumerate() -> Vec<Id> {
     v
 }
 
-// Keep the original HWND property so recovery also reveals windows hidden by older builds.
+// A property belongs to the HWND lifetime. It disappears if the handle gets recycled.
+// Keep the existing name so recovery can also find windows hidden by WinWideMan.
 const HIDDEN: *const u16 = w!("WinWideMan.Hidden.1");
 pub fn hidden(id: Id) -> bool {
     unsafe { !GetPropW(id as HWND, HIDDEN).is_null() }
@@ -308,7 +309,6 @@ pub fn inspect(id: Id) -> Option<Window> {
                 | "TaskSwitcherWnd"
                 | "MultitaskingViewFrame"
                 | "Windows.UI.Core.CoreWindow"
-                | "WideTile.Control"
                 | "WinWideMan.Control"
         ) {
             return None;

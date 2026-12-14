@@ -7,9 +7,18 @@ focus_follows_mouse = false
 mouse_follows_focus = false
 workspaces = 9
 
-# Leave every window of these applications unmanaged, across all workspaces.
-# Use exact executable names, for example ["Example.exe"].
-ignore_apps = []
+# Leave these Windows shell dialogs and overlays unmanaged across all workspaces.
+# Use exact executable names. Set ignore_apps = [] to disable the list.
+ignore_apps = [
+    "AppResolverUX.exe",
+    "CapturePicker.exe",
+    "CredentialUIBroker.exe",
+    "FilePicker.exe",
+    "PinningConfirmationDialog.exe",
+    "PrintDialog.exe",
+    "ScreenClippingHost.exe",
+    "SearchUI.exe",
+]
 
 [appearance]
 inner_gap = 8

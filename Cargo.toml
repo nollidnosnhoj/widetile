@@ -2,7 +2,7 @@
 name = "widetile"
 version = "0.1.0"
 edition = "2024"
-description = "An automatic tiling window manager for ultrawide Windows desktops"
+description = "Automatic window tiling for Windows, tuned for ultrawide displays"
 
 [dependencies]
 regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-case", "unicode-perl"] }

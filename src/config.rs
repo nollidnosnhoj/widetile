@@ -193,25 +193,12 @@ pub fn directory() -> Result<PathBuf> {
 }
 
 pub(crate) fn profile_directory(root: &std::path::Path) -> Result<PathBuf> {
-    let dir = root.join("WideTile");
-    let previous = root.join("WinWideMan");
-    if !dir.try_exists()? && previous.is_dir() {
-        // Publish a complete profile once. Leave the original and all backups
-        // intact, and never re-import a file the user subsequently removed.
-        let staging = tempfile::tempdir_in(root)?;
-        for name in ["config.toml", "state.json"] {
-            let file = previous.join(name);
-            if file.try_exists()? {
-                fs::copy(file, staging.path().join(name))?;
-            }
-        }
-        if let Err(e) = fs::rename(staging.path(), &dir)
-            && !dir.is_dir()
-        {
-            return Err(e.into());
-        }
+    let current = root.join("WideTile");
+    let legacy = root.join("WinWideMan");
+    if !current.try_exists()? && legacy.is_dir() {
+        return Ok(legacy);
     }
-    Ok(dir)
+    Ok(current)
 }
 pub fn load() -> Result<Config> {
     let path = directory()?.join("config.toml");

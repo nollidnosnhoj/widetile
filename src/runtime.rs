@@ -19,7 +19,8 @@ use windows_sys::{
     core::w,
 };
 
-const CLASS: *const u16 = w!("WideTile.Control");
+// Keep the control window and mutex compatible with the previous executable.
+const CLASS: *const u16 = w!("WinWideMan.Control");
 const ACTION: u32 = WM_APP + 1;
 const QUERY: u32 = WM_APP + 2;
 const EVENT: u32 = WM_APP + 3;
@@ -227,7 +228,6 @@ fn log(message: &str) {
 }
 fn singleton() -> Result<HANDLE> {
     unsafe {
-        // Share the lock with earlier builds so both cannot manage the desktop.
         let mutex = CreateMutexW(null(), 0, w!("Local\\WinWideMan.1"));
         if mutex.is_null() || GetLastError() == ERROR_ALREADY_EXISTS {
             return Err("WideTile already running or unable to acquire mutex".into());

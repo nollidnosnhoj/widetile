@@ -187,7 +187,7 @@ fn check_tray_menu(control: HWND) {
     }
 }
 #[test]
-#[ignore = "requires an interactive Windows session and no running WideTile"]
+#[ignore = "requires an interactive Windows session and no running WideTile or WinWideMan"]
 fn windows_on_private_desktop() {
     let name = format!("WideTileTest{}", std::process::id());
     let temp = env::temp_dir().join(&name);
@@ -236,7 +236,7 @@ fn windows_on_private_desktop() {
         let mut code = 1;
         GetExitCodeProcess(editor.0, &mut code);
         assert_eq!(code, 0);
-        let class = w!("WideTile.Test");
+        let class = w!("WWM.Test");
         let module = windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(null());
         assert_ne!(
             RegisterClassW(&WNDCLASSW {
@@ -270,9 +270,9 @@ fn windows_on_private_desktop() {
         let borderless = bounds(b);
         let manager = start("run --paused");
         wait_for("control window on private desktop", || {
-            !FindWindowW(w!("WideTile.Control"), null()).is_null()
+            !FindWindowW(w!("WinWideMan.Control"), null()).is_null()
         });
-        check_tray_menu(FindWindowW(w!("WideTile.Control"), null()));
+        check_tray_menu(FindWindowW(w!("WinWideMan.Control"), null()));
         assert_eq!(bounds(a), original);
         command("resume");
         command("action workspace-switch 2");
@@ -338,7 +338,7 @@ fn windows_on_private_desktop() {
         fs::write(&file, reloaded).unwrap();
         wait_for("live reload", || bounds(a).2 > tiled.2);
         let resized = bounds(a);
-        let control = FindWindowW(w!("WideTile.Control"), null());
+        let control = FindWindowW(w!("WinWideMan.Control"), null());
         // Exercise both registered IDs without sending physical keyboard input.
         for id in 0..2 {
             assert_ne!(PostMessageW(control, WM_HOTKEY, id, 0), 0);

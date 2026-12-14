@@ -15,7 +15,7 @@ use std::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-const HELP: &str = r#"WideTile — automatic Windows tiling
+const HELP: &str = r#"WideTile — automatic window tiling for Windows, tuned for ultrawide displays
   init                         Create the user configuration if missing
   settings                     Edit settings, window rules and ignored apps
   check [file]                 Validate TOML, including rules and shortcuts
@@ -133,7 +133,7 @@ fn cli() -> Result<()> {
     let running = !runtime::find().is_null();
     match cmd {
         "help" | "-h" | "--help" => println!("{HELP}"),
-        "--version" | "-V" => println!("WideTile {}", env!("CARGO_PKG_VERSION")),
+        "--version" | "-V" => println!("widetile {}", env!("CARGO_PKG_VERSION")),
         "settings" => settings::run(),
         "init" => {
             let dir = config::directory()?;
